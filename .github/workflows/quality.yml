@@ -1,0 +1,79 @@
+name: data-quality
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["notebooks/**", "README.md"]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Anomalie à injecter (démonstration)
+        type: choice
+        default: aucune
+        options:
+          - aucune
+          - rename_column
+          - null_spike
+          - duplicates
+          - business_range
+          - mean_drift
+          - category_drift
+          - stale_data
+
+permissions:
+  contents: read
+
+env:
+  PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: "3.12"
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+
+  quality-gate:
+    needs: tests
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      SCENARIO: ${{ inputs.scenario }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: "3.12"
+      - run: uv sync
+      - name: Téléchargement Kaggle
+        run: |
+          uv run kaggle datasets download -d blastchar/telco-customer-churn -p data/raw --unzip
+          uv run kaggle datasets download -d mlg-ulb/creditcardfraud -p data/raw --unzip
+      - name: Quality gate
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: |
+          args=()
+          if [ -n "$SCENARIO" ] && [ "$SCENARIO" != "aucune" ]; then args=(--scenario "$SCENARIO"); fi
+          status=0
+          for dataset in telco creditcard; do
+            uv run python -m orchestration.flows --dataset "$dataset" "${args[@]}" || status=1
+          done
+          exit $status
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rapports-qualite
+          path: reports/
