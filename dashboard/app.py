@@ -12,7 +12,11 @@ from dashboard.score import load_history  # noqa: E402
 st.set_page_config(page_title="Qualité des données", layout="wide")
 st.title("Santé des données")
 
-history = load_history()
+# En ligne, reports/ n'existe pas : on affiche l'instantané versionné
+live = Path("reports/history.jsonl")
+history = load_history(live if live.exists() else "dashboard/history.jsonl")
+if not live.exists():
+    st.caption("Instantané des dernières exécutions enregistrées.")
 if history.empty:
     st.info("Aucune exécution. Lancez : python -m orchestration.flows --dataset telco")
     st.stop()

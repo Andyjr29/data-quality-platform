@@ -1,0 +1,5 @@
+{"timestamp": "2027-01-02T08:13:19.232993", "scenario": null, "dataset": "telco", "contract_version": "1.0.0", "rows": 3521, "passed": true, "failures": [], "drifted": []}
+{"timestamp": "2027-01-02T08:13:47.932515", "scenario": null, "dataset": "creditcard", "contract_version": "1.0.0", "rows": 141863, "passed": true, "failures": [], "drifted": []}
+{"timestamp": "2027-01-02T08:14:29.755422", "scenario": "category_drift", "dataset": "telco", "contract_version": "1.0.0", "rows": 3521, "passed": false, "failures": [{"check_type": "business_rule", "column": "Contract", "rule": "business_rule:modalité", "severity": "critical"}], "drifted": []}
+{"timestamp": "2027-01-02T08:14:55.242027", "scenario": "null_spike", "dataset": "telco", "contract_version": "1.0.0", "rows": 3521, "passed": false, "failures": [{"check_type": "completeness", "column": "TotalCharges", "rule": "not_nullable", "severity": "critical"}], "drifted": []}
+{"timestamp": "2027-01-02T08:15:19.795426", "scenario": null, "dataset": "telco", "contract_version": "1.0.0", "rows": 3521, "passed": true, "failures": [], "drifted": []}

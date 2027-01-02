@@ -43,3 +43,16 @@ def test_app_starts_without_history(monkeypatch, tmp_path):
     page = AppTest.from_file(str(app)).run(timeout=30)
     assert not page.exception
     assert page.info
+
+
+def test_app_shows_snapshot(monkeypatch, tmp_path):
+    from pathlib import Path
+
+    app = Path("dashboard/app.py").resolve()
+    (tmp_path / "dashboard").mkdir()
+    snapshot = tmp_path / "dashboard" / "history.jsonl"
+    snapshot.write_text(json.dumps(_entry()), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    page = AppTest.from_file(str(app)).run(timeout=30)
+    assert not page.exception
+    assert page.metric[0].value == "100/100"

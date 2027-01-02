@@ -9,7 +9,7 @@ L'objectif est de détecter plus de 95 % des anomalies injectées, de bloquer le
 ## Résultats
 
 <!-- resultats:debut -->
-Résultats générés le 01/01/2027 par `dashboard/readme_report.py`.
+Résultats générés le 02/01/2027 par `dashboard/readme_report.py`.
 
 ### Détection et fausses alertes
 
@@ -45,7 +45,7 @@ Résultats générés le 01/01/2027 par `dashboard/readme_report.py`.
 | Détection > 95 % | Atteint | Règles et anomalies conçues ensemble |
 | Blocage sur échec critique | En place dans le flow Prefect | Workflow GitHub Actions à valider par un lancement |
 | Rapport de dérive automatisé | Atteint | Référence et lot courant issus du même fichier |
-| Tableau de bord | Disponible en local et dans Colab | Pas de déploiement permanent |
+| Tableau de bord | Disponible en local et dans Colab ; configuré pour Streamlit Community Cloud | En ligne, affiche un instantané |
 
 ## Architecture
 
@@ -137,6 +137,16 @@ Sur Google Colab, ajouter les secrets `GITHUB_TOKEN` (avec le droit de modifier 
 2. Le workflow s'exécute à chaque push sur `main`, chaque jour à 6 h UTC et à la demande.
 3. Un lancement manuel permet d'injecter une anomalie.
 
+## Déploiement du dashboard
+
+Sur [Streamlit Community Cloud](https://share.streamlit.io) :
+
+1. Créer une application à partir de ce dépôt, branche `main`.
+2. Choisir `dashboard/app.py` comme fichier principal.
+3. Les dépendances sont lues dans `dashboard/requirements.txt`, prioritaire sur `pyproject.toml`.
+
+L'application en ligne affiche `dashboard/history.jsonl`, un instantané produit par le notebook du Sprint 4. Pour l'actualiser, relancer le notebook et pousser les changements.
+
 ## Méthodologie
 
 - **Chaos :** 7 scénarios avec seed (colonne renommée, pic de nuls, doublons, plage métier, dérive de moyenne, dérive de catégorie, fraîcheur expirée).
@@ -154,6 +164,7 @@ Sur Google Colab, ajouter les secrets `GITHUB_TOKEN` (avec le droit de modifier 
 - Les dates d'ingestion sont simulées, les sources n'en fournissant pas.
 - Le profiling porte sur 50 000 lignes au maximum.
 - L'historique n'est pas conservé entre deux exécutions CI.
+- Le dashboard en ligne n'est pas alimenté en continu.
 
 ## Auteur
 
