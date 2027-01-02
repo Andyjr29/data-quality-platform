@@ -1,8 +1,9 @@
 # Data Quality Platform — Contrôle qualité et détection de dérive
 
 [![data-quality](https://github.com/Andyjr29/data-quality-platform/actions/workflows/quality.yml/badge.svg)](https://github.com/Andyjr29/data-quality-platform/actions/workflows/quality.yml)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://data-quality-platform-by-msja.streamlit.app/)
 
-Ce projet contrôle la qualité de deux jeux de données Kaggle, Telco Customer Churn (IBM) et Credit Card Fraud (ULB), et surveille leur dérive. La chaîne repose sur Pandera, Evidently, Prefect, Streamlit et GitHub Actions.
+Contrôle de la qualité de deux jeux de données Kaggle, Telco Customer Churn (IBM) et Credit Card Fraud (ULB), et surveillance de leur dérive. La chaîne repose sur Pandera, Evidently, Prefect, Streamlit et GitHub Actions.
 
 L'objectif est de détecter plus de 95 % des anomalies injectées, de bloquer le pipeline sur un échec critique, d'automatiser le rapport de dérive et de suivre les scores qualité dans un tableau de bord.
 
